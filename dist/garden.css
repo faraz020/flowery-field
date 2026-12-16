@@ -61,7 +61,7 @@ h2:focus{outline:none}
 @media(max-width:760px){.walk{align-items:flex-start;flex-direction:column}.walkControls{gap:6px}}
 .reading .veil{background:linear-gradient(90deg,#15152a93,#171526b5),linear-gradient(0deg,#101527e6,transparent 50%);backdrop-filter:blur(4px)}
 .letter{display:flex;align-items:center;justify-content:center;gap:clamp(34px,7vw,110px);width:100%}
-figure{margin:0;background:#fbefdd;padding:9px 9px 6px;box-shadow:0 15px 45px #0e0e2466;transform:rotate(-3deg);width:clamp(155px,min(25vw,29vh),325px)}
+figure{flex-shrink:0;margin:0;background:#fbefdd;padding:9px 9px 6px;box-shadow:0 15px 45px #0e0e2466;transform:rotate(-3deg);width:clamp(155px,min(25vw,29vh),325px)}
 figure img{display:block;width:100%;height:auto}
 figcaption{text-align:center;color:#5a414a;padding:9px 0 4px;font:italic 19px var(--serif)}figcaption span{color:#ad6672}
 .note{max-width:640px}.note h2{color:#ffcbc4;font-size:clamp(45px,5vw,76px);font-style:italic}.note p:not(.overline){font-size:clamp(18px,1.55vw,25px);line-height:1.44;margin:14px 0;white-space:pre-wrap}.note .glass{margin-top:8px}
