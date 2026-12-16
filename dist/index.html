@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10172f">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="A moonlit walk through wildflowers, for Rida.">
+  <title>Moonflower · For Rida</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141c35'/%3E%3Ctext x='8' y='49' fill='%23f3b7aa' font-size='50'%3E✿%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/moonrise.webp" as="image">
+  <link rel="preload" href="assets/blossoms.webp" as="image">
+  <link rel="stylesheet" href="garden.css">
+  <script src="field.js" defer></script>
+  <script src="journey.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <g id="petal"><path d="M0-3C-3-5-6-11-3-14C0-18 5-15 5-11C5-8 2-4 0-3Z"/></g>
+      <symbol id="flower" viewBox="-18 -18 36 36"><g fill="none" stroke="currentColor" stroke-width="1.2"><use href="#petal"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/><circle r="3"/></g></symbol>
+      <symbol id="heart" viewBox="0 0 32 32"><path d="M15 27C10 23 3 16 3.5 10.6C4 4.9 11.8 3.1 15.5 10.5C18.9 1.9 28.7 3.5 28.4 10.8C28.3 16.2 21.1 23.7 15 27Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+      <symbol id="sprig" viewBox="0 0 35 24"><g stroke="currentColor" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21Q16 14 31 4M11 16Q8 8 12 5Q16 9 11 16ZM16 13Q22 13 26 12Q23 18 16 13ZM22 9Q19 3 23 1Q27 5 22 9ZM27 7Q30 1 34 2Q34 6 27 7Z"/></g></symbol>
+    </defs>
+  </svg>
+  <div class="land" aria-hidden="true"><div class="dawn"></div></div>
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="layout">
+    <header>
+      <div class="brand"><svg aria-hidden="true"><use href="#flower"/></svg>Moonflower</div>
+      <button id="sound" class="glass" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="soundText">Sound off</span></button>
+    </header>
+    <main>
+      <section id="welcome" class="panel welcome">
+        <p class="overline"><svg aria-hidden="true"><use href="#sprig"/></svg>A garden for you</p>
+        <h1>Welcome,<br><span class="name">Rida<svg aria-label="love" viewBox="0 0 32 32"><use href="#heart"/></svg></span></h1>
+        <p class="greeting">My dear, I was waiting for you.</p>
+        <button id="begin" class="peach"><svg aria-hidden="true"><use href="#flower"/></svg>Shall we begin?</button>
+      </section>
+      <section id="walk" class="panel walk" hidden>
+        <p class="overline"><svg aria-hidden="true"><use href="#sprig"/></svg><span id="timeLabel"></span></p>
+        <h2 id="walkTitle" tabindex="-1"></h2>
+        <p id="walkLine" class="greeting"></p>
+        <div class="walkControls"><button id="next" class="peach"></button><button id="pause" class="glass" aria-pressed="false">Pause walk</button></div>
+      </section>
+      <section id="letter" class="panel letter" hidden>
+        <figure><img src="assets/rida.webp" alt="The photograph chosen for Rida" width="900" height="1600"><figcaption>meri chanda <span>♡</span></figcaption></figure>
+        <div class="note"><p class="overline"><svg aria-hidden="true"><use href="#sprig"/></svg>A letter for you</p>
+        <h2 tabindex="-1">My dear,</h2>
+        <p>A thousand flowers’ beauty is nothing compared to your light.</p>
+        <p>Always shine, and when you can’t shine, meri chanda, I’ll be your sun ☀️.</p>
+        <button id="replay" class="glass">Walk with me again</button></div>
+      </section>
+    </main>
+    <footer>
+      <div class="chapter"><span id="count">01</span><small>/ 04</small><span class="divider"></span><span id="caption">The invitation</span></div>
+      <div id="tracks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="signature">With love, always <svg aria-hidden="true"><use href="#heart"/></svg></div>
+    </footer>
+  </div>
+</body>
+</html>
