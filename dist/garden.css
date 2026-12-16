@@ -3,11 +3,11 @@
 html,body{margin:0;min-height:100%;background:#10182c;color:var(--cream)}
 body{font-family:var(--sans);isolation:isolate}
 .symbols{position:absolute;width:0;height:0;overflow:hidden}
-.land,.dawn,#field,.veil{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.land,.dawn,#meadow,#field,.veil{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .land{z-index:-4;background:#171d38 url("assets/moonrise.webp") center/100% 100% no-repeat}
-.dawn{background:url("assets/sunrise.webp") center/100% 100% no-repeat;opacity:0;transition:opacity 5s ease}
+.dawn{background:url("assets/sunrise.webp") center/100% 100% no-repeat;opacity:0}
 .sunlit .dawn{opacity:1}
-#field{z-index:-3}
+#meadow,#field{z-index:-3}
 .veil{z-index:-2;background:linear-gradient(90deg,rgba(11,16,38,.43),rgba(16,17,40,.16) 38%,transparent 65%),linear-gradient(0deg,rgba(8,15,28,.9),transparent 17%,transparent 87%,rgba(7,14,33,.25))}
 .layout{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:0 clamp(26px,5.5vw,110px)}
 header,footer{display:flex;align-items:center;justify-content:space-between;position:relative}
@@ -50,14 +50,21 @@ footer{min-height:74px;border-top:1px solid #f2e0e23b;gap:15px}
 .signature svg{width:18px;height:18px;color:var(--rose)}
 h2{margin:0;line-height:.99;letter-spacing:-.05em;font-size:clamp(52px,7vw,112px)}
 h2:focus{outline:none}
-.walk{max-width:620px}.walkControls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.walking .veil{background:linear-gradient(90deg,#15162fa6,transparent 75%),linear-gradient(0deg,#0d1429dc,transparent 28%)}
+.walk{align-self:flex-end;width:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.walkCaption{color:#fff6e6;text-shadow:0 2px 18px #151927}
+.walkCaption .overline{margin-bottom:5px}.walkCaption h2{font-size:clamp(36px,4.1vw,68px)}
+.walkControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.walkControls [hidden]{display:none}
+#distance{font:italic 17px var(--serif);font-variant-numeric:tabular-nums;margin-right:6px;text-shadow:0 1px 6px #111}
+.walking main{padding-left:0;padding-bottom:24px}
+.walking .veil{background:linear-gradient(0deg,#11182af0,rgba(16,21,41,.50) 17%,transparent 39%),linear-gradient(180deg,#1318314d,transparent 19%)}
+@media(max-width:760px){.walk{align-items:flex-start;flex-direction:column}.walkControls{gap:6px}}
 .reading .veil{background:linear-gradient(90deg,#15152a93,#171526b5),linear-gradient(0deg,#101527e6,transparent 50%);backdrop-filter:blur(4px)}
 .letter{display:flex;align-items:center;justify-content:center;gap:clamp(34px,7vw,110px);width:100%}
 figure{margin:0;background:#fbefdd;padding:9px 9px 6px;box-shadow:0 15px 45px #0e0e2466;transform:rotate(-3deg);width:clamp(155px,min(25vw,29vh),325px)}
 figure img{display:block;width:100%;height:auto}
 figcaption{text-align:center;color:#5a414a;padding:9px 0 4px;font:italic 19px var(--serif)}figcaption span{color:#ad6672}
-.note{max-width:480px}.note h2{color:#ffcbc4;font-style:italic}.note p:not(.overline){font-size:clamp(21px,2.2vw,32px);line-height:1.34;margin:19px 0}.note .glass{margin-top:8px}
+.note{max-width:640px}.note h2{color:#ffcbc4;font-size:clamp(45px,5vw,76px);font-style:italic}.note p:not(.overline){font-size:clamp(18px,1.55vw,25px);line-height:1.44;margin:14px 0;white-space:pre-wrap}.note .glass{margin-top:8px}
 @media(max-width:680px){
  .layout{padding-inline:24px}.brand{font-size:23px;gap:9px}.brand svg{width:29px;height:29px}
  header{padding:16px 0}.glass{padding:10px 14px}.land,.dawn{background-size:155% 100%;background-position:62% center}

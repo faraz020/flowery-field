@@ -13,18 +13,24 @@
   }
   const between = (a,b) => a+(b-a)*rand();
   const plants = [], cards = [], anchors = [];
-  const totalDepth = 56;
+  const length = 360, fieldWidth = 210;
+  const gpuCanvas = document.querySelector("#meadow");
+  const sky = document.querySelector(".land"), dawn = document.querySelector(".dawn");
+  let drawMeadow = null, progress = 0;
   let width, height, focal, camera = 0, time = 0, previous = 0, phase = 0, paused = false;
   let pointer = 0, drift = 0, frame = 0;
   const fireflies = Array.from({length:58}, () => [rand(),rand(),rand()*6.28,rand()]);
   window.garden = {
-    phase(value) { phase=value; if(value===0) camera=0; },
+    ready: null, length,
+    phase(value) { phase=value; },
+    position(fraction) { progress=Math.min(1,Math.max(0,fraction)); camera=length*progress; },
     pause(value) { paused=value; }
   };
   function resize() {
     width = innerWidth; height = innerHeight;
     const ratio = Math.min(devicePixelRatio || 1,1.6);
     canvas.width = Math.round(width*ratio); canvas.height = Math.round(height*ratio);
+    gpuCanvas.width=canvas.width;gpuCanvas.height=canvas.height;
     ctx.setTransform(ratio,0,0,ratio,0,0);
     focal=height*.92;
   }
@@ -113,13 +119,26 @@
     }
     return c;
   }
-  // Distribute clusters along both banks of a gently winding footpath.
-  function pathX(z){return .85*Math.sin(z*.17)+.28*Math.sin(z*.41);}
-  for(let i=0;i<2700;i++){
-    const z=rand()*totalDepth, side=rand()<.5?-1:1;
-    const x=pathX(z)+side*(between(.8,1.55)+Math.pow(rand(),1.34)*23);
-    plants.push({x,z,tall:between(.49,1.61),card:Math.floor(rand()*68),wave:rand()*6.28,lean:between(-.17,.17)});
+  // Each seed has a permanent position. Broad flower drifts cross the trail,
+  // so turning a bend reveals a different colour even from petal height.
+  function pathX(z){return 6.1*Math.sin(z*.034)+3.7*Math.sin(z*.061);}
+  function heightAt(x,z){return 1.35*Math.sin(z*.035)+.82*Math.sin(x*.048+z*.021)+.55*Math.cos(x*.080-z*.046);}
+  function smooth(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
+  const mixes=[
+    [2,6,7,6,2,3],[0,5,1,0,5,8],[6,7,2,7,6,3],[4,1,3,4,8,1]
+  ];
+  for(let i=0;i<92000;i++){
+    const z=between(-3,length),center=pathX(z),side=rand()<.5?-1:1;
+    const outer=fieldWidth/2-side*center,edge=1.04+.23*Math.sin(z*.23);
+    const x=center+side*(edge+(outer-edge)*Math.pow(rand(),1.48));
+    const ribbon=z+12*Math.sin(x*.13+z*.064)+7*Math.sin(x*.055);
+    const mix=mixes[Math.min(3,Math.max(0,Math.floor(ribbon/(length/4))))];
+    const kind=mix[Math.floor(rand()*mix.length)];
+    const card=rand()<.085?63+Math.floor(rand()*5):kind+9*Math.floor(rand()*7);
+    const tall=between(.54,1.45)*(1+.16*Math.sin(x*.29+z*.12))*(kind===7?1.22:1);
+    plants.push({x,z,y:heightAt(x,z),tall,card,wave:rand()*6.28,lean:between(-.14,.14)});
   }
+  plants.sort((a,b)=>b.z-a.z);
   // Compose the entrance like a flower border, opening towards Rida's greeting.
   const border=[
     [.57,3.45,1.68,3],[.64,2.8,1.95,5],[.714,2.23,2.35,0],[.79,3.1,2.62,7],
@@ -133,38 +152,52 @@
     if(stamp-previous < (reduced.matches?85:31))return;
     const dt=Math.min(.10,(stamp-previous)/1000);previous=stamp;
     if(!paused&&!reduced.matches) time+=dt;
-    if((phase===1||phase===2)&&!paused&&!reduced.matches)camera+=dt*(phase===1?.64:.82);
     drift+=((reduced.matches?0:pointer)-drift)*.06;
-    const camX=pathX(camera)+drift*.08;
-    const horizon=height*.576;
-    const list=[];
-    function project(p,z,x,anchor){
-      if(z<.68||z>totalDepth)return;
-      const scale=focal/z,px=width/2+(x-camX)*scale;
-      if(px < -scale*1.2 || px>width+scale*1.2)return;
-      let tall=p.tall;
-      if(!anchor && phase===0 && px<width*.57) tall*=.76;
-      const y=horizon+scale*1.58;
-      const size=tall*scale*1.17;
-      if(y-size>height+6)return;
-      list.push({p,z,px,y,size});
-    }
-    for(const p of plants){
-      const z=((p.z-camera)%totalDepth+totalDepth)%totalDepth;
-      project(p,z,p.x,false);
-    }
-    for(const p of anchors){
-      const fx=width<680?.62+(p.fx-.5)*.91:p.fx;
-      project(p,p.z-camera,(fx-.5)*width*p.z/focal,true);
-    }
-    list.sort((a,b)=>b.z-a.z);
+    const moving=phase!==0;
+    // Two crane moves reveal the breadth of the valley before the camera
+    // descends between the flowers for the last bend.
+    const lift=10.6*smooth(.04,.17,progress)*(1-smooth(.19,.35,progress))
+              +7.5*smooth(.49,.61,progress)*(1-smooth(.66,.78,progress))
+              +3.9*smooth(.88,.99,progress);
+    const aim=Math.atan2(pathX(camera+8)-pathX(camera),8);
+    const camX=pathX(camera)+drift*.10;
+    const yaw=moving?aim*smooth(0,.035,progress)+.17*Math.sin(Math.PI*progress*3)*lift/11-2.78*smooth(.87,1,progress):0;
+    const horizon=.576-.15*smooth(0,.055,progress)-lift*.011;
+    const eye=heightAt(camX,camera)+1.58+lift+.045*Math.sin(camera*1.2);
+    const sun=smooth(.44,.91,progress);
+    sky.style.transform="translateY("+((horizon-.576)*100)+"%)";
+    dawn.style.opacity=sun;
+    const view={x:camX,z:camera,eye,yaw,horizon,width,height,time,sun,focal};
     ctx.clearRect(0,0,width,height);
-    for(const {p,z,px,y,size} of list){
+    if(drawMeadow)drawMeadow(view);
+    const sn=Math.sin(yaw),cs=Math.cos(yaw);
+    function drawPlant(p,x,y,anchor){
+      const dx=x-camX,dz=p.z-camera,z=dx*sn+dz*cs;
+      if(z<.52)return;
+      const scale=focal/z,px=width*.5+(dx*cs-dz*sn)*scale;
+      const size=p.tall*scale*(anchor?1.17:1);
+      if(px<-size*.6||px>width+size*.6)return;
+      const py=height*horizon+(eye-y)*scale;
+      if(py-size>height+4||py<0)return;
       const sprite=cards[p.card],w=size*sprite.width/sprite.height;
       const wind=.026*Math.sin(time*.67+p.wave)+.009*Math.sin(time*1.41+z*.23);
-      ctx.save();ctx.translate(px,y);ctx.transform(1,0,p.lean+wind,1,0,0);
-      ctx.globalAlpha=Math.max(.47,1-z*.011);
+      ctx.save();ctx.translate(px,py);ctx.transform(1,0,p.lean+wind,1,0,0);
+      ctx.globalAlpha=Math.max(.35,1-z*.006);
       ctx.drawImage(sprite,-w*.5,-size,w,size);ctx.restore();
+    }
+    if(!drawMeadow){
+      for(let j=0;j<plants.length;j++){
+        const i=cs>=0?j:plants.length-1-j;
+        const p=plants[i],distance=p.z-camera;
+        if(Math.abs(distance)>85 && i%8!==0)continue;
+        if(Math.abs(distance)>35 && i%3!==0)continue;
+        drawPlant(p,p.x,p.y,false);
+      }
+    }
+    if(camera<5)for(const p of anchors){
+      const fx=width<680?.62+(p.fx-.5)*.91:p.fx;
+      const x=(fx-.5)*width*p.z/focal;
+      drawPlant(p,x,heightAt(x,p.z),true);
     }
     ctx.globalCompositeOperation="screen";
     for(const [a,b,c,d] of fireflies){
@@ -182,9 +215,12 @@
   const gg=glowSprite.getContext("2d"),light=gg.createRadialGradient(24,24,0,24,24,24);
   light.addColorStop(0,"#ffffd6");light.addColorStop(.13,"#fff1ae");light.addColorStop(.36,"#ffc37285");light.addColorStop(1,"#e7ac6600");
   gg.fillStyle=light;gg.fillRect(0,0,48,48);
-  atlas.decode().then(()=>{
+  window.garden.ready=atlas.decode().then(()=>{
     for(let i=0;i<63;i++)cards.push(growCard(i));
     for(let i=0;i<5;i++)cards.push(grassCard());
+    try{drawMeadow=meadowRenderer(gpuCanvas,cards,plants,{length,width:fieldWidth,heightAt,pathX});}
+    catch(error){console.warn("Using canvas meadow",error);}
+    gpuCanvas.addEventListener("webglcontextlost",()=>{drawMeadow=null;gpuCanvas.hidden=true;});
     frame=requestAnimationFrame(render);
     document.addEventListener("visibilitychange",()=>{
       cancelAnimationFrame(frame);previous=performance.now();

@@ -1,45 +1,62 @@
 (() => {
   const $=id=>document.getElementById(id);
-  const captions=["The invitation","The moonlit meadow","First light","Your letter"];
-  const shots=[
-    {label:"Under the moon",title:"The moonlit meadow",line:"Walk a little closer, meri chanda.",button:"Follow the light",duration:16000},
-    {label:"At daybreak",title:"First light",line:"There’s something I saved for you.",button:"Open your letter",duration:14000}
+  const chapters=[
+    ["The invitation",""],["Moonflower valley","Under the moon"],
+    ["The rose meadow","Among the cosmos"],["The lavender ridge","Above the wildflowers"],
+    ["The golden clearing","At first light"],["Your letter",""]
   ];
-  let chapter=0,elapsed=0,last=0,paused=false;
   const tracks=Array.from($("tracks").children);
-  const prefersQuiet=matchMedia("(prefers-reduced-motion: reduce)");
-  function setChapter(n){
-    chapter=n;elapsed=0;last=performance.now();paused=prefersQuiet.matches;
-    document.body.classList.toggle("sunlit",n>=2);
-    document.body.classList.toggle("walking",n===1||n===2);
-    document.body.classList.toggle("reading",n===3);
-    $("welcome").hidden=n!==0;$("walk").hidden=n!==1&&n!==2;$("letter").hidden=n!==3;
-    $("count").textContent="0"+(n+1);$("caption").textContent=captions[n];
+  const quiet=matchMedia("(prefers-reduced-motion: reduce)");
+  const duration=110000, speeds=[1,2,4], garden=window.garden;
+  let chapter=0,elapsed=0,last=0,speedIndex=0,paused=false,previousMetre=-1;
+  function display(n){
+    const walking=n>0 && n<5;
+    chapter=n;garden.phase(n);
+    document.body.classList.toggle("walking",walking);
+    document.body.classList.toggle("reading",n===5);
+    $("welcome").hidden=n!==0;$("walk").hidden=!walking;$("letter").hidden=n!==5;
+    $("count").textContent="0"+(n+1);$("caption").textContent=chapters[n][0];
     tracks.forEach((track,i)=>track.classList.toggle("on",i<=n));
-    window.garden.phase(n);window.garden.pause(paused);
-    if(n===1||n===2){
-      const shot=shots[n-1];
-      $("timeLabel").textContent=shot.label;$("walkTitle").textContent=shot.title;
-      $("walkLine").textContent=shot.line;$("next").textContent=shot.button;
-      $("pause").textContent=paused?"Resume walk":"Pause walk";
-      $("pause").setAttribute("aria-pressed",String(paused));
-      $("walk").getAnimations().forEach(a=>{a.cancel();a.play()});
-      $("walkTitle").focus({preventScroll:true});
-    }else if(n===3)$("letter").querySelector("h2").focus({preventScroll:true});
+    if(walking){
+      $("walkTitle").textContent=chapters[n][0];$("timeLabel").textContent=chapters[n][1];
+      if(n===1)$("walkTitle").focus({preventScroll:true});
+    }else if(n===5)$("letter").querySelector("h2").focus({preventScroll:true});
     else $("begin").focus({preventScroll:true});
-    window.scrollTo(0,0);
+    if(!walking)window.scrollTo(0,0);
   }
-  $("begin").onclick=()=>setChapter(1);
-  $("next").onclick=()=>setChapter(Math.min(3,chapter+1));
-  $("replay").onclick=()=>setChapter(0);
-  $("pause").onclick=()=>{
-    paused=!paused;window.garden.pause(paused);
-    $("pause").textContent=paused?"Resume walk":"Pause walk";$("pause").setAttribute("aria-pressed",String(paused));
+  function setPause(value){
+    paused=value;garden.pause(value);last=performance.now();
+    $("pause").textContent=paused?"Resume walk":"Pause walk";
+    $("pause").setAttribute("aria-pressed",String(paused));
+  }
+  function travel(){
+    const part=Math.min(1,elapsed/duration);
+    garden.position(part);
+    const metre=Math.floor(part*garden.length);
+    if(previousMetre!==metre){
+      $("distance").textContent=metre+" / "+garden.length+" m";previousMetre=metre;
+    }
+    const next=part>=1?5:1+Math.floor(part*4);
+    if(next!==chapter)display(next);
+  }
+  $("begin").onclick=async()=>{
+    $("begin").disabled=true;
+    try{await garden.ready;} finally {$("begin").disabled=false;}
+    elapsed=0;speedIndex=0;$("speed").textContent="1× speed";
+    $("overlook").hidden=!quiet.matches;
+    setPause(quiet.matches);travel();
   };
+  $("replay").onclick=()=>{elapsed=0;garden.position(0);setPause(false);display(0);};
+  $("speed").onclick=()=>{
+    speedIndex=(speedIndex+1)%speeds.length;
+    $("speed").textContent=speeds[speedIndex]+"× speed";
+  };
+  $("pause").onclick=()=>setPause(!paused);
+  $("overlook").onclick=()=>{elapsed=duration*chapter/4;travel();};
+  document.addEventListener("visibilitychange",()=>{last=performance.now();});
   function tick(now){
-    if(!paused&&!document.hidden&&(chapter===1||chapter===2)){
-      elapsed+=Math.min(now-last,250);
-      if(elapsed>=shots[chapter-1].duration)setChapter(chapter+1);
+    if(!paused&&!document.hidden&&chapter>0&&chapter<5){
+      elapsed+=Math.max(0,Math.min(now-last,200))*speeds[speedIndex];travel();
     }
     last=now;requestAnimationFrame(tick);
   }
