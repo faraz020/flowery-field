@@ -16,6 +16,7 @@
   const length = 360, fieldWidth = 210;
   const gpuCanvas = document.querySelector("#meadow");
   const sky = document.querySelector(".land"), dawn = document.querySelector(".dawn");
+  const meteors = sky.querySelector(".meteors");
   let drawMeadow = null, progress = 0;
   let width, height, focal, camera = 0, time = 0, previous = 0, phase = 0, paused = false;
   let pointer = 0, drift = 0, frame = 0;
@@ -24,7 +25,7 @@
     ready: null, length,
     phase(value) { phase=value; },
     position(fraction) { progress=Math.min(1,Math.max(0,fraction)); camera=length*progress; },
-    pause(value) { paused=value; }
+    pause(value) { paused=value; meteors.style.setProperty("--sky-motion",value?"paused":"running"); }
   };
   function resize() {
     width = innerWidth; height = innerHeight;
@@ -167,6 +168,7 @@
     const sun=smooth(.44,.91,progress);
     sky.style.transform="translateY("+((horizon-.576)*100)+"%)";
     dawn.style.opacity=sun;
+    meteors.style.opacity=1-sun;
     const view={x:camX,z:camera,eye,yaw,horizon,width,height,time,sun,focal};
     ctx.clearRect(0,0,width,height);
     if(drawMeadow)drawMeadow(view);
