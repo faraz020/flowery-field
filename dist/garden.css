@@ -75,6 +75,13 @@ h2:focus{outline:none}
 .walkCaption .overline{margin-bottom:5px}.walkCaption h2{font-size:clamp(36px,4.1vw,68px)}
 .walkControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .walkControls [hidden]{display:none}
+.lyric{position:fixed;right:5.5vw;top:24vh;width:clamp(210px,25vw,410px);padding:20px 18px;text-align:center;pointer-events:none;color:#fff3ef;font:italic clamp(22px,2.1vw,36px)/1.26 var(--serif);text-wrap:balance;text-shadow:0 1px 4px #242037,0 2px 13px #231d3f;isolation:isolate}
+.walk.panel{animation:none}
+.lyric[hidden]{display:none}
+.lyric::before{content:"";position:absolute;inset:-18px -22px;z-index:-1;background:radial-gradient(ellipse,#37294485,transparent 72%)}
+.lyric::after{content:"♡";display:block;font:16px/1 Georgia,serif;color:#ffcee1;margin-top:9px;animation:lyric-heart 3.2s ease-in-out infinite alternate}
+@keyframes lyric-heart{from{transform:translateY(1px) rotate(-10deg)}to{transform:translateY(-3px) rotate(8deg)}}
+@media(max-width:680px){.lyric{right:4vw;top:23vh;width:min(63vw,290px)}}
 #distance{font:italic 17px var(--serif);font-variant-numeric:tabular-nums;margin-right:6px;text-shadow:0 1px 6px #111}
 .walking main{padding-left:0;padding-bottom:24px}
 .walking .veil{background:linear-gradient(0deg,#11182af0,rgba(16,21,41,.50) 17%,transparent 39%),linear-gradient(180deg,#1318314d,transparent 19%)}

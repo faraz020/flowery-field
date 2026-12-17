@@ -24,7 +24,9 @@
       <symbol id="sprig" viewBox="0 0 35 24"><g stroke="currentColor" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21Q16 14 31 4M11 16Q8 8 12 5Q16 9 11 16ZM16 13Q22 13 26 12Q23 18 16 13ZM22 9Q19 3 23 1Q27 5 22 9ZM27 7Q30 1 34 2Q34 6 27 7Z"/></g></symbol>
     </defs>
   </svg>
-  <audio id="song" src="assets/apocalypse.mp3" preload="auto" loop></audio>
+  <audio id="song" src="assets/apocalypse.mp3" preload="auto" loop>
+    <track id="lyrics" kind="metadata" src="assets/apocalypse.vtt" srclang="en" label="Lyrics">
+  </audio>
   <div class="land" aria-hidden="true"><div class="dawn"></div><div class="meteors"><i></i><i></i><i></i><i></i></div></div>
   <canvas id="meadow" aria-hidden="true"></canvas>
   <canvas id="field" aria-hidden="true"></canvas>
@@ -42,6 +44,7 @@
         <button id="begin" class="peach"><svg aria-hidden="true"><use href="#flower"/></svg>Shall we begin?</button>
       </section>
       <section id="walk" class="panel walk" hidden>
+        <aside id="lyric" class="lyric" aria-label="Song lyric" hidden><span></span></aside>
         <div class="walkCaption"><p class="overline"><svg aria-hidden="true"><use href="#sprig"/></svg><span id="timeLabel"></span></p>
         <h2 id="walkTitle" tabindex="-1"></h2>
         </div>

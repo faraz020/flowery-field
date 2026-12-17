@@ -56,6 +56,7 @@
   $("overlook").onclick=()=>{elapsed=duration*chapter/4;travel();};
   document.addEventListener("visibilitychange",()=>{last=performance.now();});
   function tick(now){
+    showLyric();
     if(!paused&&!document.hidden&&chapter>0&&chapter<5){
       elapsed+=Math.max(0,Math.min(now-last,200))*speeds[speedIndex];travel();
     }
@@ -63,6 +64,19 @@
   }
   requestAnimationFrame(tick);
   const song=$("song");
+  const lyric=$("lyric"), line=lyric.querySelector("span");
+  const lyricTrack=$("lyrics").track;
+  lyricTrack.mode="hidden";
+  function showLyric(){
+    const cue=lyricTrack.activeCues?.[0];
+    const visible=chapter>0 && chapter<5 && !song.paused && cue;
+    lyric.hidden=!visible;
+    if(!visible)return;
+    if(line.textContent!==cue.text)line.textContent=cue.text;
+    const fade=Math.max(0,Math.min(1,(song.currentTime-cue.startTime)/.42,(cue.endTime-song.currentTime)/.55));
+    lyric.style.opacity=fade;
+    if(!quiet.matches)lyric.style.transform="translateY("+((1-fade)*7)+"px)";
+  }
   let musicOff=false;
   song.volume=.55;
   function updateSound(){
